@@ -29,6 +29,16 @@ button:disabled{opacity:.35;cursor:not-allowed}.small{padding:7px 10px;font-size
 .hidden{display:none}.note{font-size:13px;color:var(--muted)}
 label{display:block;font-weight:650;margin:10px 0 5px}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+/* Tablette en paysage : deux zones côte à côte, commandes tactiles agrandies. */
+@media (min-width:700px) and (orientation:landscape){
+ main{max-width:1600px;margin:18px auto;padding:0 20px 36px}
+ .workspace{grid-template-columns:minmax(0,1.12fr) minmax(390px,.88fr);gap:18px}
+ .panel{padding:20px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .op{min-height:96px;padding:14px}
+ .op .btn,.selected button,.tabs button,.btn{min-height:46px}
+ .selected{min-height:64px}
+}
 @media (max-width:900px){
  .workspace{grid-template-columns:1fr}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -67,7 +77,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 <div style="flex:1;min-width:200px"><label for="project">Réalisation</label><input id="project" placeholder="Ex. : cadre, tabouret, boîte…"></div>
 <div style="flex:1;min-width:200px"><label for="student">Nom de l'élève</label><input id="student" placeholder="Prénom et nom"></div>
 </div>
-<p class="note no-print">Ajoute des opérations depuis la bibliothèque, puis utilise les flèches pour les organiser.</p>
+<p class="note no-print">Ajoute des opérations depuis la bibliothèque, puis utilise les flèches pour les organiser. Après impression, utilise « Terminer et passer à l'élève suivant » pour tout effacer.</p>
 <div id="chosen"></div>
 <div class="row no-print"><button class="btn" id="clear">Vider la méthode</button><button class="btn primary" id="print">Imprimer / Enregistrer en PDF</button><button class="btn" id="nextStudent">Terminer et passer à l'élève suivant</button></div>
 </section>
@@ -75,7 +85,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 <section id="teacher" class="panel hidden">
 <h2>Espace enseignant — aperçu</h2>
 <p>Cette première version permet de tester la bibliothèque et la création de fiches. La gestion protégée des exercices et le partage centralisé seront ajoutés dans une prochaine étape.</p>
-<p class="note"><strong>Important :</strong> il n'y a pas encore de véritable connexion enseignant ni de sauvegarde partagée entre appareils. Les sélections restent dans le navigateur utilisé.</p>
+<p class="note"><strong>Confidentialité :</strong> les données de l'élève sont gardées uniquement pendant sa session sur cette tablette. Le bouton « Terminer et passer à l'élève suivant » efface le nom, la réalisation, les opérations et les filtres. Rien n'est enregistré pour l'élève suivant.</p>
+<p class="note">La connexion enseignant et la sauvegarde partagée entre appareils restent à développer.</p>
 </section>
 <footer>Prototype pédagogique — à valider avec l'enseignant avant utilisation en atelier.</footer>
 </main>
@@ -163,7 +174,20 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.query
 $("search").addEventListener("input",renderLibrary);$("category").addEventListener("change",renderLibrary);
 $("clear").onclick=()=>{chosen=[];renderChosen();renderLibrary()};
 $("print").onclick=()=>{renderChosen();window.print()};
-$("nextStudent").onclick=()=>{if(chosen.length&&!confirm("As-tu imprimé ou enregistré la fiche de cet élève ? Sa méthode sera effacée."))return;chosen=[];$("student").value="";$("project").value="";renderChosen();renderLibrary();window.scrollTo({top:0,behavior:"smooth"});};
+$("nextStudent").onclick=()=>{
+ const hasStudentData=chosen.length>0||$("student").value.trim()||$("project").value.trim();
+ if(hasStudentData&&!confirm("As-tu imprimé ou enregistré la fiche de cet élève ? Toutes ses données vont être effacées."))return;
+ // Aucune donnée d'élève n'est conservée : la tablette est prête pour la personne suivante.
+ chosen=[];
+ $("student").value="";
+ $("project").value="";
+ $("search").value="";
+ $("category").value="";
+ renderChosen();
+ renderLibrary();
+ window.scrollTo({top:0,behavior:"smooth"});
+ alert("C'est fait : la fiche est remise à zéro. L'élève suivant peut commencer.");
+};
 $("project").oninput=renderChosen;$("student").oninput=renderChosen;
 renderLibrary();renderChosen();
 </script>
