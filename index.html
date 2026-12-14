@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon atelier — Méthode de travail</title>
+<style>
+:root{--green:#294b3b;--green2:#426b53;--paper:#f5f4ef;--ink:#202923;--muted:#66736b;--line:#dce2dc}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--paper);color:var(--ink)}
+header{background:var(--green);color:white;padding:24px max(18px,calc((100% - 1050px)/2))}
+header h1{margin:0;font-size:clamp(24px,4vw,34px)}header p{margin:6px 0 0;color:#e0e9e2}
+main{max-width:1050px;margin:24px auto;padding:0 16px 50px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button,.btn{border:0;border-radius:10px;padding:11px 15px;background:#e4e9e3;color:var(--green);font-weight:650;cursor:pointer}.tabs button.active,.btn.primary{background:var(--green);color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #172b1b0a}
+h2{font-size:20px;margin:0 0 12px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;border:1px solid #cbd5cc;border-radius:9px;padding:10px;background:white;color:var(--ink);width:100%}
+.search{flex:1;min-width:210px}.filter{width:auto;min-width:220px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:start}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.op{min-height:88px}.op .btn{min-height:42px}
+.selected{min-height:58px}.selected button{min-width:42px;min-height:42px}
+
+.op{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:flex-start}
+.num{background:#edf2ed;color:var(--green);font-weight:750;border-radius:8px;padding:5px 8px;min-width:36px;text-align:center}
+.opbody{flex:1}.op small{display:block;color:var(--muted);margin-top:4px}.op p{margin:6px 0 0;font-size:14px}
+button:disabled{opacity:.35;cursor:not-allowed}.small{padding:7px 10px;font-size:14px}
+.selected{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.selected .txt{flex:1}.selected small{display:block;color:var(--muted)}
+.hidden{display:none}.note{font-size:13px;color:var(--muted)}
+label{display:block;font-weight:650;margin:10px 0 5px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+@media (max-width:900px){
+ .workspace{grid-template-columns:1fr}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+ .grid{grid-template-columns:1fr}
+}
+@media print{
+ body{background:white}header,.tabs,.no-print,.note,footer{display:none!important}
+ main{max-width:none;margin:0;padding:0}.panel{border:0;box-shadow:none;padding:0;margin:0 0 12px}
+ #builder{display:block!important}#library,#teacher{display:none!important}
+ .selected{break-inside:avoid;border:0;border-bottom:1px solid #ddd;border-radius:0;padding:8px 0}
+ .selected button{display:none}.printhead{display:block!important}
+}
+.printhead{display:none}
+</style>
+</head>
+<body>
+<header><h1>Mon atelier — Méthode de travail</h1><p>Préparer, organiser et suivre son travail en menuiserie.</p></header>
+<main>
+<nav class="tabs no-print">
+<button class="active" data-tab="workspace">Atelier élève</button>
+<button data-tab="teacher">Espace enseignant</button>
+</nav>
+<div id="workspace" class="workspace">
+<section id="library" class="panel">
+<h2>Magasin d'opérations</h2>
+<p class="note">Choisis les opérations à gauche, puis organise ta méthode à droite. La numérotation d'origine est conservée.</p>
+<div class="row"><input id="search" class="search" placeholder="Rechercher une opération…"><select id="category" class="filter"><option value="">Toutes les catégories</option></select></div>
+<div id="operations" class="grid"></div>
+</section>
+<section id="builder" class="panel">
+<div class="printhead"><h1>Ma méthode de travail</h1><p>Réalisation : <span id="printProject"></span> — Élève : <span id="printStudent"></span></p></div>
+<h2>Ma fiche de travail</h2>
+<div class="row no-print">
+<div style="flex:1;min-width:200px"><label for="project">Réalisation</label><input id="project" placeholder="Ex. : cadre, tabouret, boîte…"></div>
+<div style="flex:1;min-width:200px"><label for="student">Nom de l'élève</label><input id="student" placeholder="Prénom et nom"></div>
+</div>
+<p class="note no-print">Ajoute des opérations depuis la bibliothèque, puis utilise les flèches pour les organiser.</p>
+<div id="chosen"></div>
+<div class="row no-print"><button class="btn" id="clear">Vider la méthode</button><button class="btn primary" id="print">Imprimer / Enregistrer en PDF</button><button class="btn" id="nextStudent">Terminer et passer à l'élève suivant</button></div>
+</section>
+</div>
+<section id="teacher" class="panel hidden">
+<h2>Espace enseignant — aperçu</h2>
+<p>Cette première version permet de tester la bibliothèque et la création de fiches. La gestion protégée des exercices et le partage centralisé seront ajoutés dans une prochaine étape.</p>
+<p class="note"><strong>Important :</strong> il n'y a pas encore de véritable connexion enseignant ni de sauvegarde partagée entre appareils. Les sélections restent dans le navigateur utilisé.</p>
+</section>
+<footer>Prototype pédagogique — à valider avec l'enseignant avant utilisation en atelier.</footer>
+</main>
+<script>
+const data = [
+[1,"Réaliser les plans.","Préparation et plans"],
+[2,"Lire et comprendre les plans.","Préparation et plans"],
+[3,"Rédiger les bordereaux sur base des plans.","Préparation et plans"],
+[4,"Débiter : montrez le traçage au professeur AVANT de scier.","Préparation du bois"],
+[5,"Dégauchir les pièces : dressez une face, puis un chant ; contre le guide qui doit être d'ÉQUERRE.","Préparation du bois"],
+[6,"Raboter : mise à mesure définitive. Pour éviter des imprécisions et une perte de temps, les pièces ayant les mêmes mesures seront rabotées en série (ensemble).","Préparation du bois"],
+[7,"Établissement : se fait sur la belle face (parement), en éliminant un maximum de défauts.","Préparation du bois"],
+[8,"Tracer : se fait sur les chants intérieurs d'une pièce, puis est reporté sur l'/les autre(s) pièce(s).","Traçage"],
+[9,"Trusquiner les entailles et mi-bois (une pointe).","Traçage"],
+[10,"Trusquiner les mortaises et tenons (deux pointes).","Traçage"],
+[11,"Scier les mi-bois : faites attention de placer la lame à l'intérieur de l'entaille.","Assemblages"],
+[12,"Entailler les mi-bois.","Assemblages"],
+[13,"Entailler les queues d'aronde.","Assemblages"],
+[14,"Scier l'arrière de la queue d'aronde.","Assemblages"],
+[15,"Scier les petits arasements de la queue d'aronde et enlevez les parties obliques au ciseau.","Assemblages"],
+[16,"Scier l'enfourchement (lame côté entaille).","Tenons et mortaises"],
+[17,"Mortaise percée : entaillez jusqu'à mi-profondeur, puis répétez l'opération sur l'autre chant.","Tenons et mortaises"],
+[18,"Mortaiser : d'abord au bédane, puis à la mortaiseuse à mèche. (après l'accord du professeur).","Tenons et mortaises"],
+[19,"Scier, puis dégager au bédane l'emplacement du renfort.","Tenons et mortaises"],
+[20,"Scier les joues du tenon (lame côté déchet).","Tenons et mortaises"],
+[21,"Dégager l'enfourchement au bédane des 2 côtés.","Tenons et mortaises"],
+[22,"Scier les arasements (soyez précis!!!).","Tenons et mortaises"],
+[23,"Scier l'épaulement et le renfort.","Tenons et mortaises"],
+[24,"Assembler à sec et ajuster.","Assemblage et ajustage"],
+[25,"Poncer les chants intérieurs.","Assemblage et ajustage"],
+[26,"Assembler les pièces définitivement : collez uniquement après avoir demandé l'autorisation ; préparez minutieusement le collage ; vérifiez l'équerrage ; vérifiez les mesures.","Assemblage et ajustage"],
+[27,"Aplanir et poncer les faces.","Assemblage et ajustage"],
+[28,"Scier les abouts d'équerre.","Assemblage et ajustage"],
+[29,"Recaler.","Assemblage et ajustage"],
+[30,"Poncer les chants extérieurs.","Assemblage et ajustage"],
+[31,"Briser (casser) les arrêtes.","Assemblage et ajustage"],
+[32,"Mortaiser (établissement sur la table).","Usinage et profilage"],
+[33,"Scier les traverses à longueur.","Usinage et profilage"],
+[34,"Scier les joues des tenons.","Usinage et profilage"],
+[35,"Réaliser les tenons à la tenonneuse.","Usinage et profilage"],
+[36,"Scier les arasements.","Usinage et profilage"],
+[37,"Scier ou entailler les onglets.","Usinage et profilage"],
+[38,"Profiler les moulures.","Usinage et profilage"],
+[39,"Profiler les rainures.","Usinage et profilage"],
+[40,"Profiler les battées.","Usinage et profilage"],
+[41,"Profiler les battées intérieures.","Usinage et profilage"],
+[42,"Ajuster les assemblages.","Usinage et profilage"],
+[43,"Débiter les panneaux.","Panneaux et châssis"],
+[44,"Coller les panneaux.","Panneaux et châssis"],
+[45,"Poncer les moulures et les chants intérieurs.","Panneaux et châssis"],
+[46,"Mettre les panneaux à épaisseur.","Panneaux et châssis"],
+[47,"Scier les panneaux en tenant compte du jeu dans le fond de la rainure.","Panneaux et châssis"],
+[48,"Profiler les plates-bandes.","Panneaux et châssis"],
+[49,"Poncer les plates-bandes.","Panneaux et châssis"],
+[50,"Teinter les plates-bandes.","Panneaux et châssis"],
+[51,"Assembler définitivement.","Panneaux et châssis"],
+[52,"Calibrer et poncer les faces du châssis.","Panneaux et châssis"]
+];
+let chosen=[];
+const $=id=>document.getElementById(id);
+function renderLibrary(){
+ const q=$("search").value.toLocaleLowerCase("fr"), cat=$("category").value;
+ $("operations").innerHTML="";
+ data.filter(x=>(!cat||x[2]===cat)&&(!q||(x[1]+" "+x[0]).toLocaleLowerCase("fr").includes(q))).forEach(x=>{
+  const div=document.createElement("div");div.className="op";
+  const added=chosen.includes(x[0]);
+  div.innerHTML=`<span class="num">${x[0]}</span><div class="opbody"><strong>${escapeHtml(x[1])}</strong><small>${escapeHtml(x[2])}</small></div><button class="btn small" ${added?"disabled":""}>${added?"Ajoutée":"Ajouter"}</button>`;
+  div.querySelector("button").onclick=()=>{if(!chosen.includes(x[0]))chosen.push(x[0]);renderLibrary();renderChosen()};
+  $("operations").appendChild(div);
+ });
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderChosen(){
+ $("chosen").innerHTML="";
+ chosen.forEach((n,i)=>{
+  const x=data.find(y=>y[0]===n),div=document.createElement("div");div.className="selected";
+  div.innerHTML=`<span class="num">${i+1}</span><div class="txt"><strong>${escapeHtml(x[1])}</strong><small>Opération d'origine n° ${n}</small></div><button class="btn small" ${i===0?"disabled":""} aria-label="Monter">↑</button><button class="btn small" ${i===chosen.length-1?"disabled":""} aria-label="Descendre">↓</button><button class="btn small" aria-label="Supprimer">✕</button>`;
+  const bs=div.querySelectorAll("button");bs[0].onclick=()=>{[chosen[i-1],chosen[i]]=[chosen[i],chosen[i-1]];renderChosen()};bs[1].onclick=()=>{[chosen[i+1],chosen[i]]=[chosen[i],chosen[i+1]];renderChosen()};bs[2].onclick=()=>{chosen.splice(i,1);renderChosen();renderLibrary()};
+  $("chosen").appendChild(div);
+ });
+ $("printProject").textContent=$("project").value;$("printStudent").textContent=$("student").value;
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("workspace").classList.toggle("hidden",b.dataset.tab!=="workspace");$("teacher").classList.toggle("hidden",b.dataset.tab!=="teacher");});
+[...new Set(data.map(x=>x[2]))].forEach(c=>{const o=document.createElement("option");o.value=c;o.textContent=c;$("category").appendChild(o)});
+$("search").addEventListener("input",renderLibrary);$("category").addEventListener("change",renderLibrary);
+$("clear").onclick=()=>{chosen=[];renderChosen();renderLibrary()};
+$("print").onclick=()=>{renderChosen();window.print()};
+$("nextStudent").onclick=()=>{if(chosen.length&&!confirm("As-tu imprimé ou enregistré la fiche de cet élève ? Sa méthode sera effacée."))return;chosen=[];$("student").value="";$("project").value="";renderChosen();renderLibrary();window.scrollTo({top:0,behavior:"smooth"});};
+$("project").oninput=renderChosen;$("student").oninput=renderChosen;
+renderLibrary();renderChosen();
+</script>
+</body></html>
